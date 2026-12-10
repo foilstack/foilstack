@@ -91,6 +91,9 @@ packages = ["src/foilstack"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 asyncio_mode = "auto"
+# Stated rather than left to the plugin, which warns on every run while it is
+# unset and has said the default will change.
+asyncio_default_fixture_loop_scope = "function"
 
 [dependency-groups]
 dev = [

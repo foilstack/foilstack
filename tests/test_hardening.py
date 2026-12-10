@@ -172,13 +172,22 @@ def test_the_types_are_registered_rather_than_inherited():
     """The end-to-end check above passes on a development machine whether or
     not the registration exists, because /etc/mime.types already knows these.
     It only fails inside the slim image — which is no use as a test. This one
-    starts from a registry that knows nothing and fails anywhere."""
+    starts from a registry that knows nothing and fails anywhere.
+
+    `filenames=()` alone is not empty: it skips the system files but still
+    copies Python's built-in table, which learned `.webp` in 3.13 and `.woff2`
+    in 3.14 — so on a newer interpreter the precondition below stopped being
+    true while the slim image, on 3.12, still needs the registration. The
+    maps are emptied by hand for that reason."""
     import mimetypes
 
     from foilstack.web.app import _register_mime_types
 
     db = mimetypes.MimeTypes(filenames=())
+    db.types_map = ({}, {})
+    db.types_map_inv = ({}, {})
     assert db.guess_type("x.woff2")[0] is None
+    assert db.guess_type("x.webp")[0] is None
 
     _register_mime_types(db)
 
