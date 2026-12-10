@@ -8,7 +8,13 @@
 
 services:
   postgres:
-    image: pgvector/pgvector:pg17
+    # Bookworm, by name. The bare `pg17` tag moved to Trixie with pgvector
+    # 1.0, which brings a newer glibc — and the databases here were initdb'd
+    # under `en_US.utf8`, whose sort order glibc owns. Following the tag would
+    # change how text compares under every existing index without a word, and
+    # the cure is a REINDEX of each one. Moving distro is a migration to
+    # schedule, not something a security pull should do by the way.
+    image: pgvector/pgvector:pg17-bookworm
     restart: unless-stopped
     # Docker's default is 64 MB. A *parallel* HNSW build maps the whole of
     # maintenance_work_mem into shared memory, so the rule is shm >= that
@@ -132,7 +138,8 @@ services:
   # backup that exists on the machine it was set up on and nowhere else — this
   # one starts with `docker compose up` wherever the stack runs.
   backup:
-    image: pgvector/pgvector:pg17
+    # The same image as the server, so pg_dump is never older than what it dumps.
+    image: pgvector/pgvector:pg17-bookworm
     restart: unless-stopped
     depends_on:
       postgres:

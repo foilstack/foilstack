@@ -18,7 +18,7 @@ jobs:
       # March 2026 — so `@v7` reads like "the maintained v7" and is really a
       # frozen commit three majors behind. An exact pin at least says what it
       # is. Bump it by hand; there is no tag that will do it for you.
-      - uses: astral-sh/setup-uv@v10.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv build
 
       # The wheel carries the templates, the static files and the migrations,
