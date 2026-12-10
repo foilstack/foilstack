@@ -21,6 +21,11 @@ jobs:
       # frozen commit three majors behind. An exact pin at least says what it
       # is. Bump it by hand; there is no tag that will do it for you.
       - uses: astral-sh/setup-uv@v10.4.2
+        # The interpreter the images run, not whatever the runner ships. Left
+        # to the runner it drifted to 3.14 unannounced, and a test passed or
+        # failed on what 3.14 knows that the 3.12 slim image does not.
+        with:
+          python-version: "3.12"
       - run: uv sync --extra dev
       - run: uv run ruff check src tests scripts
       - run: uv run ruff format --check src tests scripts
@@ -57,6 +62,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2  # exact, see above
+        with:
+          python-version: "3.12"  # as above
       - run: uv sync --extra dev
 
       # One run, then two questions of it: did anything fail, and did anything
